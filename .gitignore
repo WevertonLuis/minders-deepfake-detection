@@ -1,0 +1,26 @@
+# dependências
+node_modules/
+
+# builds derivados
+minders-app/backend/dist/
+minders-app/mobile/.expo/
+minders-app/mobile/web-build/
+
+# dados locais: banco PGlite, mídias enviadas pelos usuários e temporários de teste
+minders-app/backend/data/
+minders-app/backend/storage/
+minders-app/backend/test/tmp/
+
+# segredos — o .env.example é versionado, o .env nunca
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# sistema e editores
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,691 @@
+<title>Deck do Minders</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@600;700;800&display=swap">
+<style>
+  :root{
+    --paper:#F4F7FC;
+    --card:#FFFFFF;
+    --ink:#0B1830;
+    --ink-soft:#3D4F6B;
+    --ink-dim:#6A7C96;
+    --rule:#D9E2F0;
+    --mark:#0E7C8C;
+    --mark-deep:#0A5F6C;
+    --alert:#B3261E;
+    --gold:#8A6516;
+    --gold-bg:#FDF4E0;
+    --shadow:0 1px 2px rgba(11,24,48,.06), 0 10px 30px -18px rgba(11,24,48,.35);
+
+    /* paleta do slide, igual à do app */
+    --s-bg:#060B16;
+    --s-surface:#101B2E;
+    --s-line:#1D2C44;
+    --s-text:#E7EEF9;
+    --s-muted:#8698B5;
+    --s-dim:#5F718F;
+    --s-cyan:#19D8EF;
+    --s-red:#FF4D5E;
+    --s-green:#2ED19A;
+    --s-gold:#F5C86B;
+
+    --display:"Archivo","Arial Narrow",sans-serif;
+    --serif:"Source Serif 4",Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+    --slide:"Sora","Segoe UI",sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#070D1A; --card:#0F1A2D; --ink:#E8EFFA; --ink-soft:#AFC0D8; --ink-dim:#7C8DA8;
+      --rule:#1E2E48; --mark:#34D1E6; --mark-deep:#7FE4F2; --alert:#FF8A84; --gold:#F2C979; --gold-bg:#2A2113;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -20px rgba(0,0,0,.9);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#070D1A; --card:#0F1A2D; --ink:#E8EFFA; --ink-soft:#AFC0D8; --ink-dim:#7C8DA8;
+    --rule:#1E2E48; --mark:#34D1E6; --mark-deep:#7FE4F2; --alert:#FF8A84; --gold:#F2C979; --gold-bg:#2A2113;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -20px rgba(0,0,0,.9);
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.6}
+  .wrap{max-width:1000px;margin:0 auto;padding:44px 22px 90px}
+
+  .masthead{border-bottom:3px solid var(--ink);padding-bottom:20px}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mark);font-weight:600;margin:0 0 12px}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,5.5vw,48px);line-height:1.03;letter-spacing:-.025em;margin:0 0 14px}
+  .standfirst{font-size:18px;line-height:1.55;color:var(--ink-soft);margin:0;max-width:64ch}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .fact{font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;color:var(--ink-soft);background:var(--card)}
+
+  section{margin-top:50px}
+  h2{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mark);margin:0 0 6px}
+  .section-lede{font-family:var(--display);font-weight:700;font-size:clamp(20px,3.2vw,26px);letter-spacing:-.02em;line-height:1.22;margin:0 0 18px;text-wrap:balance}
+  p{margin:0 0 14px}
+  .note{color:var(--ink-soft);max-width:68ch}
+
+  /* ---------- fluxo narrativo ---------- */
+  .arc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+  .arc div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:13px 14px;box-shadow:var(--shadow)}
+  .arc b{display:block;font-family:var(--display);font-size:14px;margin-bottom:4px}
+  .arc span{font-size:13.5px;color:var(--ink-soft);line-height:1.45}
+  .arc em{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mark);font-style:normal;margin-bottom:6px;letter-spacing:.06em}
+
+  /* ---------- regras ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .rule-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:17px;box-shadow:var(--shadow)}
+  .rule-card h3{font-family:var(--display);font-size:15px;margin:0 0 7px}
+  .rule-card p{font-size:14.5px;color:var(--ink-soft);margin:0}
+  .swatches{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .sw{width:34px;height:34px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}
+  .sw span{display:block;font-family:var(--mono);font-size:9px;text-align:center;margin-top:37px;color:var(--ink-dim);white-space:nowrap}
+
+  /* ---------- entrada de slide ---------- */
+  .slide-entry{margin-top:40px;padding-top:26px;border-top:1px solid var(--rule)}
+  .slide-entry:first-of-type{border-top:2px solid var(--ink)}
+  .slide-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .slide-num{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;background:var(--mark-deep);border-radius:6px;padding:4px 9px}
+  .slide-name{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;margin:0}
+  .slide-when{font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-left:auto}
+
+  /* ---------- maquete 16:9 ---------- */
+  .mock{
+    aspect-ratio:16/9;background:var(--s-bg);border-radius:12px;border:1px solid var(--s-line);
+    padding:5.2% 6%;font-family:var(--slide);color:var(--s-text);overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:var(--shadow);container-type:inline-size;
+  }
+  .mock *{font-family:var(--slide)}
+  .m-title{font-size:4.6cqw;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 1.6cqw}
+  .m-sub{font-size:2.5cqw;color:var(--s-muted);line-height:1.4;margin:0}
+  .m-source{margin-top:auto;font-size:1.5cqw;color:var(--s-dim);letter-spacing:.02em}
+  .m-eyebrow{font-size:1.7cqw;letter-spacing:.18em;text-transform:uppercase;color:var(--s-cyan);font-weight:700;margin:0 0 2cqw}
+
+  .m-cover{align-items:center;justify-content:center;text-align:center}
+  .m-cover .shield{font-size:9cqw;line-height:1;margin-bottom:1cqw}
+  .m-cover h3{font-size:9cqw;font-weight:800;letter-spacing:-.03em;margin:0 0 1.4cqw}
+  .m-cover p{font-size:3cqw;color:var(--s-cyan);margin:0 0 4cqw;font-weight:600}
+  .m-cover small{font-size:1.6cqw;color:var(--s-dim);line-height:1.7}
+
+  .triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;flex:1;margin-top:1cqw}
+  .frame{background:var(--s-surface);border:1px solid var(--s-line);border-radius:1cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;color:var(--s-dim);font-size:1.7cqw;text-align:center;padding:1cqw}
+  .frame b{font-size:3.2cqw;color:var(--s-text);font-weight:700}
+
+  .headlines{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;flex:1;margin-top:1cqw}
+  .headline{background:var(--s-surface);border:1px solid var(--s-line);border-left:0.5cqw solid var(--s-red);border-radius:.8cqw;padding:2cqw;display:flex;flex-direction:column}
+  .headline p{font-size:2cqw;line-height:1.35;margin:0 0 auto;color:var(--s-text)}
+  .headline span{font-size:1.5cqw;color:var(--s-dim);margin-top:1.5cqw}
+
+  .numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;flex:1;align-items:center}
+  .number b{display:block;font-size:6.4cqw;font-weight:800;color:var(--s-cyan);letter-spacing:-.03em;line-height:1}
+  .number span{display:block;font-size:1.75cqw;color:var(--s-muted);line-height:1.4;margin-top:1.2cqw}
+
+  .split{display:grid;grid-template-columns:1.15fr 1fr;gap:3cqw;flex:1;align-items:center}
+  .steps{display:flex;flex-direction:column;gap:1.8cqw}
+  .step{display:flex;align-items:center;gap:1.6cqw;font-size:2.2cqw;color:var(--s-muted)}
+  .step i{flex:none;width:3.4cqw;height:3.4cqw;border-radius:50%;background:rgba(25,216,239,.15);color:var(--s-cyan);font-style:normal;font-size:1.7cqw;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .verdict-chip{background:linear-gradient(180deg,#2A0F1A,#170A12);border:1px solid rgba(255,77,94,.4);border-radius:1.2cqw;padding:2.4cqw}
+  .verdict-chip b{display:block;font-size:2.6cqw;color:#FF8A94;margin-bottom:.8cqw}
+  .verdict-chip span{font-size:1.7cqw;color:#CBD8EA;line-height:1.4}
+
+  .demo-mock{align-items:center;justify-content:center;text-align:center;gap:2cqw}
+  .demo-mock .play{width:9cqw;height:9cqw;border-radius:50%;border:.4cqw solid var(--s-cyan);display:flex;align-items:center;justify-content:center;color:var(--s-cyan);font-size:3.4cqw}
+  .demo-mock p{font-size:2.2cqw;color:var(--s-muted);margin:0}
+  .corner-tag{position:relative;font-size:1.5cqw;color:var(--s-dim);border:1px solid var(--s-line);border-radius:.6cqw;padding:.8cqw 1.4cqw}
+
+  .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;flex:1;align-items:center}
+  .ring{border:1px solid var(--s-line);background:var(--s-surface);border-radius:1cqw;padding:2.2cqw;display:flex;flex-direction:column;gap:.9cqw}
+  .ring em{font-style:normal;font-size:1.5cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--s-cyan);font-weight:700}
+  .ring b{font-size:3.4cqw;font-weight:800;letter-spacing:-.02em}
+  .ring span{font-size:1.65cqw;color:var(--s-muted);line-height:1.4}
+
+  .vs{width:100%;border-collapse:collapse;flex:1;margin-top:1cqw}
+  .vs th,.vs td{text-align:left;padding:1.4cqw 1.6cqw;font-size:1.85cqw;border-bottom:1px solid var(--s-line);vertical-align:top}
+  .vs th{font-size:1.5cqw;letter-spacing:.1em;text-transform:uppercase;color:var(--s-dim);font-weight:700}
+  .vs th.us,.vs td.us{background:rgba(25,216,239,.07);color:var(--s-text)}
+  .vs th.us{color:var(--s-cyan)}
+  .vs td.them{color:var(--s-muted)}
+  .vs td.label{color:var(--s-dim);font-size:1.7cqw}
+
+  .money{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+  .money .col{background:var(--s-surface);border:1px solid var(--s-line);border-radius:1cqw;padding:1.5cqw;display:flex;flex-direction:column;gap:.6cqw}
+  .money .col em{font-style:normal;font-size:1.5cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--s-cyan);font-weight:700}
+  .money .big{font-size:3.1cqw;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .money .kv{display:flex;justify-content:space-between;font-size:1.65cqw;color:var(--s-muted);border-top:1px solid var(--s-line);padding-top:.7cqw}
+  .money .kv b{color:var(--s-text);font-weight:700}
+  .banner{margin-top:1.4cqw;background:rgba(46,209,154,.1);border:1px solid rgba(46,209,154,.35);border-radius:.9cqw;padding:1.6cqw 2cqw;font-size:1.9cqw;color:#9FE3C8;text-align:center}
+
+  .curve{flex:1;min-height:0;margin-top:1.4cqw}
+  .curve svg{width:100%;height:100%;display:block}
+
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;flex:1;align-items:center}
+  .milestone{border-top:.4cqw solid var(--s-line);padding-top:1.6cqw;display:flex;flex-direction:column;gap:.8cqw}
+  .milestone.now{border-top-color:var(--s-cyan)}
+  .milestone em{font-style:normal;font-family:var(--mono);font-size:1.6cqw;color:var(--s-cyan);font-weight:600}
+  .milestone b{font-size:2.1cqw;line-height:1.25}
+  .milestone span{font-size:1.55cqw;color:var(--s-muted);line-height:1.4}
+
+  .m-close{align-items:center;justify-content:center;text-align:center;gap:2cqw}
+  .m-close h3{font-size:5.6cqw;font-weight:800;letter-spacing:-.03em;margin:0}
+  .m-close .team{display:flex;gap:4cqw;font-size:1.7cqw;color:var(--s-muted);margin-top:1cqw}
+  .m-close .team b{display:block;color:var(--s-text);font-size:2cqw;margin-bottom:.4cqw}
+
+  .mock-scroll{overflow-x:auto}
+  @media (max-width:760px){ .mock{min-width:560px} }
+
+  /* ---------- texto exato ---------- */
+  .copy{
+    background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--mark);border-radius:0 10px 10px 0;
+    padding:16px 18px;margin:16px 0 0;font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--ink);
+    white-space:pre-wrap;overflow-x:auto;
+  }
+  .copy .lbl{color:var(--mark);font-weight:600}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .meta{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+  .meta h4{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);margin:0 0 7px}
+  .meta p{font-size:14.5px;color:var(--ink-soft);margin:0}
+  .meta p + p{margin-top:7px}
+
+  .box{border-radius:12px;padding:18px;border:1px solid var(--rule);background:var(--card);box-shadow:var(--shadow)}
+  .box.gold{background:var(--gold-bg);border-color:color-mix(in srgb, var(--gold) 40%, transparent)}
+  .box h3{font-family:var(--display);font-size:15.5px;margin:0 0 9px}
+  .box.gold h3{color:var(--gold)}
+  .box ul{margin:0;padding-left:18px}
+  .box li{margin-bottom:7px;color:var(--ink-soft);font-size:15px}
+  .box li strong{color:var(--ink)}
+  .box p:last-child,.box ul:last-child{margin-bottom:0}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);line-height:1.8}
+
+  @media (max-width:760px){
+    .wrap{padding:30px 15px 60px}
+    .meta-grid{grid-template-columns:1fr}
+    .slide-when{margin-left:0;width:100%}
+    .numbers{grid-template-columns:repeat(2,1fr);gap:1.6cqw}
+    .number b{font-size:5.4cqw}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="kicker">Global Solutions 2026 · 4SIS · Especificação do deck</p>
+    <h1>Deck do Minders</h1>
+    <p class="standfirst">
+      Onze slides na ordem de apresentação, mais três guardados para as perguntas. Cada slide vem com a maquete do
+      layout, o texto exato para copiar e a nota do que fazer visualmente. Quem fala é o orador: o slide só sustenta.
+    </p>
+    <div class="facts">
+      <span class="fact">11 slides + 3 secretos</span>
+      <span class="fact">Formato 16:9</span>
+      <span class="fact">Máx. 12 palavras por slide</span>
+      <span class="fact">Fonte: Sora + IBM Plex Sans</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>A ordem e o porquê dela</h2>
+    <p class="section-lede">Seis movimentos. Cada um responde a uma pergunta que a banca está fazendo em silêncio.</p>
+    <div class="arc">
+      <div><em>Slides 1–3</em><b>Choque</b><span>"Isso é um problema de verdade?"</span></div>
+      <div><em>Slide 4</em><b>Prova da dor</b><span>"Vocês pesquisaram ou acharam?"</span></div>
+      <div><em>Slides 5–6</em><b>Solução</b><span>"Isso existe e funciona?"</span></div>
+      <div><em>Slides 7–8</em><b>Mercado</b><span>"Tem espaço e tem cliente?"</span></div>
+      <div><em>Slide 9</em><b>Dinheiro</b><span>"Eu investiria nisso?"</span></div>
+      <div><em>Slides 10–11</em><b>Futuro</b><span>"Eles sabem para onde vão?"</span></div>
+    </div>
+    <p class="note" style="margin-top:14px">
+      A ordem não é negociável em um ponto: <strong>o dinheiro vem depois da prova de mercado e antes do roadmap</strong>.
+      Financeiro cedo demais soa presunçoso; no fim, soa enfiado às pressas.
+    </p>
+  </section>
+
+  <section>
+    <h2>Regras do deck</h2>
+    <p class="section-lede">Três decisões que fazem o deck parecer profissional sem nenhum talento de design.</p>
+    <div class="rules">
+      <div class="rule-card">
+        <h3>Uma ideia por slide</h3>
+        <p>Se o slide precisa de duas frases para ser entendido, ele é dois slides. Texto no slide compete com a sua voz —
+        e a banca lê mais rápido do que você fala.</p>
+      </div>
+      <div class="rule-card">
+        <h3>Fundo escuro, sempre o mesmo</h3>
+        <p>Marinho #060B16 em todos os slides, ciano #19D8EF só para o que importa. Vermelho e verde só para veredito.
+        Nenhuma outra cor entra no deck.</p>
+        <div class="swatches">
+          <div class="sw" style="background:#060B16"><span>060B16</span></div>
+          <div class="sw" style="background:#19D8EF"><span>19D8EF</span></div>
+          <div class="sw" style="background:#FF4D5E"><span>FF4D5E</span></div>
+          <div class="sw" style="background:#2ED19A"><span>2ED19A</span></div>
+          <div class="sw" style="background:#F5C86B"><span>F5C86B</span></div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <h3>Fonte da casa</h3>
+        <p><strong>Sora</strong> nos títulos e <strong>IBM Plex Sans</strong> nos apoios — as duas do app, as duas
+        gratuitas no Google Fonts. Título em 40&nbsp;pt ou mais, apoio nunca abaixo de 18&nbsp;pt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Os onze slides</h2>
+    <p class="section-lede">Maquete, texto exato e o que fazer com a imagem.</p>
+
+    <!-- 1 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">01</span>
+        <h3 class="slide-name">Capa</h3>
+        <span class="slide-when">0:00 · fica no telão durante o áudio</span>
+      </div>
+      <div class="mock-scroll"><div class="mock m-cover">
+        <div class="shield">🛡️</div>
+        <h3>Minders</h3>
+        <p>Verifique antes de acreditar.</p>
+        <small>Global Solutions 2026 · 4SIS<br>Beatriz Santos · Heloisa Vital · Weverton Luis</small>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  Minders
+<span class="lbl">Tagline:</span> Verifique antes de acreditar.
+<span class="lbl">Rodapé:</span>  Global Solutions 2026 · 4SIS
+         Beatriz Maria dos Santos · Heloisa Vital de Melo · Weverton Luis Santana de Sá</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>O escudo do app, grande e centralizado. Nada além disso — este slide precisa ficar quieto enquanto o áudio clonado toca.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Não coloque "Pitch de 5 minutos" nem a data. A capa é a marca, não a etiqueta do trabalho.</p></div>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">02</span>
+        <h3 class="slide-name">A evolução</h3>
+        <span class="slide-when">0:20 · 10 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">De estúdio de cinema a aplicativo gratuito</p>
+        <div class="triptych">
+          <div class="frame"><b>2019</b>semanas de trabalho<br>equipe e estúdio</div>
+          <div class="frame"><b>2022</b>horas<br>placa de vídeo em casa</div>
+          <div class="frame" style="border-color:rgba(255,77,94,.5)"><b>2026</b>30 segundos<br>aplicativo gratuito</div>
+        </div>
+        <p class="m-source">Comparativo de qualidade de vídeo sintético · imagens de demonstrações públicas das ferramentas</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  De estúdio de cinema a aplicativo gratuito
+
+<span class="lbl">Legendas (uma por imagem):</span>
+  2019 — semanas de trabalho, equipe e estúdio
+  2022 — horas, placa de vídeo em casa
+  2026 — 30 segundos, aplicativo gratuito
+
+<span class="lbl">Rodapé:</span>  Comparativo de qualidade de vídeo sintético · imagens de demonstrações públicas das ferramentas</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Três frames de rosto gerado por IA lado a lado, mesma altura. A degradação de qualidade da esquerda para a direita conta a história sozinha.</p></div>
+        <div class="meta"><h4>Onde achar</h4><p>Frames de demonstrações públicas das próprias ferramentas. Cite a origem no rodapé — a banca pode perguntar de onde saiu a imagem.</p></div>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">03</span>
+        <h3 class="slide-name">As manchetes</h3>
+        <span class="slide-when">0:30 · 12 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">E já chegou nas escolas</p>
+        <div class="headlines">
+          <div class="headline"><p>Manchete 1 — caso de fotos alteradas por IA em escola</p><span>Veículo · data</span></div>
+          <div class="headline"><p>Manchete 2 — investigação policial sobre imagens geradas</p><span>Veículo · data</span></div>
+          <div class="headline"><p>Manchete 3 — resposta da escola ou da Justiça ao caso</p><span>Veículo · data</span></div>
+        </div>
+        <p class="m-source">Reportagens publicadas · links completos no anexo</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  E já chegou nas escolas
+
+<span class="lbl">Três recortes de manchete, cada um com:</span>
+  · o título da reportagem, como publicado
+  · veículo e data
+
+<span class="lbl">Rodapé:</span>  Reportagens publicadas · links completos no anexo</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Só o texto da manchete sobre o fundo escuro, com um filete vermelho à esquerda. <strong>Nenhuma foto de vítima, nenhum nome, nenhuma imagem de menor.</strong></p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Confirme veículo e data de cada manchete e deixe os links salvos. Este é o slide com maior chance de virar pergunta sobre fonte.</p></div>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">04</span>
+        <h3 class="slide-name">A pesquisa</h3>
+        <span class="slide-when">0:42 · 28 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-eyebrow">Pesquisa de campo Minders</p>
+        <p class="m-title" style="margin-bottom:3cqw">O que 70 pessoas nos contaram</p>
+        <div class="numbers">
+          <div class="number"><b>98,6%</b><span>já duvidaram de um vídeo que assistiram</span></div>
+          <div class="number"><b>82,9%</b><span>gastam horas para checar antes de compartilhar</span></div>
+          <div class="number"><b>72,9%</b><span>já receberam conteúdo manipulado</span></div>
+          <div class="number"><b>22,8%</b><span>conhecem alguém que caiu num golpe com mídia falsa</span></div>
+        </div>
+        <p class="m-source">70 respondentes · pesquisa própria · 1º semestre de 2026</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Sobretítulo:</span> PESQUISA DE CAMPO MINDERS
+<span class="lbl">Título:</span>      O que 70 pessoas nos contaram
+
+<span class="lbl">Quatro números, em tipo gigante:</span>
+  98,6%  já duvidaram de um vídeo que assistiram
+  82,9%  gastam horas para checar antes de compartilhar
+  72,9%  já receberam conteúdo manipulado
+  22,8%  conhecem alguém que caiu num golpe com mídia falsa
+
+<span class="lbl">Rodapé:</span>     70 respondentes · pesquisa própria · 1º semestre de 2026</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Os números ocupam a tela; o texto de apoio é pequeno. Sem gráfico de pizza: quatro percentuais soltos batem mais forte que qualquer gráfico.</p></div>
+        <div class="meta"><h4>Por que esta ordem</h4><p>Começa na dúvida (todo mundo se reconhece), passa pelo custo em horas, depois pelo alcance, e fecha no mais duro: gente conhecida que já foi vítima.</p></div>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">05</span>
+        <h3 class="slide-name">A Etiqueta de Procedência</h3>
+        <span class="slide-when">1:10 · 28 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">Etiqueta de Procedência</p>
+        <p class="m-sub" style="margin-bottom:2.4cqw">Horas de checagem viram segundos.</p>
+        <div class="split">
+          <div class="steps">
+            <div class="step"><i>1</i>Você envia o link ou o arquivo</div>
+            <div class="step"><i>2</i>A análise forense lê metadados, estrutura e som</div>
+            <div class="step"><i>3</i>Volta um selo que qualquer pessoa entende</div>
+          </div>
+          <div class="verdict-chip">
+            <b>⚠ Conteúdo Manipulado</b>
+            <span>Indício de manipulação 69% · confiança da análise 71%<br>Risco: clonagem de voz</span>
+          </div>
+        </div>
+        <p class="m-source">Tela real do aplicativo</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>    Etiqueta de Procedência
+<span class="lbl">Subtítulo:</span> Horas de checagem viram segundos.
+
+<span class="lbl">Três passos:</span>
+  1. Você envia o link ou o arquivo
+  2. A análise forense lê metadados, estrutura e som
+  3. Volta um selo que qualquer pessoa entende
+
+<span class="lbl">Rodapé:</span>    Tela real do aplicativo</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>À direita, o print do card vermelho de veredito, recortado do app. Se conseguir, o selo do Inmetro pequeno ao lado — é a analogia que você vai falar.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Não escreva "IA" em letras garrafais. Todo mundo escreve. O que diferencia é o selo, não a sigla.</p></div>
+      </div>
+    </article>
+
+    <!-- 6 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">06</span>
+        <h3 class="slide-name">Demonstração</h3>
+        <span class="slide-when">1:38 · 58 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock demo-mock">
+        <div class="play">▶</div>
+        <p>vídeo ocupando o slide inteiro, sem moldura</p>
+        <span class="corner-tag">MVP funcional · gravação de tela real</span>
+      </div></div>
+      <pre class="copy"><span class="lbl">Sem título, sem legenda.</span> O vídeo ocupa o slide inteiro.
+
+<span class="lbl">Único texto, no canto inferior:</span>
+  MVP funcional · gravação de tela real</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Vídeo de 60s embutido no arquivo, com reprodução automática e <strong>sem som</strong> — a narração é do orador. Roteiro de gravação no documento do pitch.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Nunca link do YouTube, nunca app ao vivo. Aquela etiqueta de canto existe para o avaliador anotar que o protótipo foi apresentado.</p></div>
+      </div>
+    </article>
+
+    <!-- 7 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">07</span>
+        <h3 class="slide-name">Mercado e cliente</h3>
+        <span class="slide-when">2:36 · 26 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">Quem paga por isso</p>
+        <p class="m-sub" style="margin-bottom:2.2cqw">Usuário de WhatsApp e redes sociais, sem conhecimento técnico para se defender sozinho.</p>
+        <div class="rings">
+          <div class="ring"><em>Mercado total</em><b>+30% a.a.</b><span>crescimento do setor de detecção de mídia sintética · MarketsandMarkets</span></div>
+          <div class="ring"><em>Mercado atingível</em><b>150 mi</b><span>brasileiros conectados à internet · IBGE, PNAD Contínua TIC</span></div>
+          <div class="ring"><em>Meta em 12 meses</em><b>1.500</b><span>assinantes pagantes, a partir de 50 mil downloads</span></div>
+        </div>
+        <p class="m-source">57,1% dos entrevistados abandonariam uma rede social sem proteção contra mídia manipulada — é daí que vem nosso cliente B2B</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>    Quem paga por isso
+<span class="lbl">Subtítulo:</span> Usuário de WhatsApp e redes sociais, sem conhecimento técnico para se defender sozinho.
+
+<span class="lbl">Três blocos:</span>
+  MERCADO TOTAL      +30% a.a.   crescimento do setor de detecção de mídia sintética (MarketsandMarkets)
+  MERCADO ATINGÍVEL  150 mi      brasileiros conectados à internet (IBGE, PNAD Contínua TIC)
+  META EM 12 MESES   1.500       assinantes pagantes, a partir de 50 mil downloads
+
+<span class="lbl">Rodapé:</span>    57,1% dos entrevistados abandonariam uma rede social sem proteção
+           contra mídia manipulada — é daí que vem nosso cliente B2B</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Três blocos do mesmo tamanho, do maior mercado para a meta concreta. O funil fica claro sem desenhar funil nenhum.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Cada número precisa da fonte e do ano embaixo. Número sem fonte é a pergunta mais fácil que a banca tem para fazer.</p></div>
+      </div>
+    </article>
+
+    <!-- 8 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">08</span>
+        <h3 class="slide-name">Concorrência</h3>
+        <span class="slide-when">3:02 · 28 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">Por que o espaço está vazio</p>
+        <table class="vs">
+          <tr><th></th><th class="us">Minders</th><th>Reality Defender · Hive · Sensity</th></tr>
+          <tr><td class="label">Público</td><td class="us">Pessoa comum, e empresas</td><td class="them">Governos e grandes corporações</td></tr>
+          <tr><td class="label">Resposta</td><td class="us">Segundos</td><td class="them">Minutos a horas</td></tr>
+          <tr><td class="label">Cobrança</td><td class="us">3 grátis/mês + R$ 39,90</td><td class="them">Contrato anual de alto custo</td></tr>
+          <tr><td class="label">Linguagem</td><td class="us">Simples, com orientação</td><td class="them">Relatório para perito</td></tr>
+        </table>
+        <p class="m-source">Ninguém está olhando para quem recebe o áudio</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  Por que o espaço está vazio
+
+<span class="lbl">Quadro comparativo — Minders × Reality Defender · Hive · Sensity:</span>
+  Público     Pessoa comum, e empresas      |  Governos e grandes corporações
+  Resposta    Segundos                      |  Minutos a horas
+  Cobrança    3 grátis/mês + R$ 39,90       |  Contrato anual de alto custo
+  Linguagem   Simples, com orientação       |  Relatório para perito
+
+<span class="lbl">Rodapé:</span>  Ninguém está olhando para quem recebe o áudio</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Coluna do Minders com fundo ciano levíssimo. Quatro linhas, nunca mais — quadro comparativo grande ninguém lê.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Não pinte o concorrente de ruim. Eles são bons no que fazem; o argumento é que eles escolheram outro cliente.</p></div>
+      </div>
+    </article>
+
+    <!-- 9 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">09</span>
+        <h3 class="slide-name">O dinheiro</h3>
+        <span class="slide-when">3:30 · 58 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">Duas receitas, uma tecnologia</p>
+        <div class="money">
+          <div class="col">
+            <em>B2C · assinatura</em>
+            <div class="big">R$ 39,90<span style="font-size:1.8cqw;color:var(--s-muted);font-weight:400">/mês</span></div>
+            <div class="kv"><span>Plano gratuito</span><b>3 análises/mês</b></div>
+            <div class="kv"><span>Custo por assinante</span><b>R$ 12,00</b></div>
+            <div class="kv"><span>Margem bruta</span><b>70%</b></div>
+          </div>
+          <div class="col">
+            <em>B2B · licença de API</em>
+            <div class="big">R$ 3.000<span style="font-size:1.8cqw;color:var(--s-muted);font-weight:400">/contrato</span></div>
+            <div class="kv"><span>Cliente</span><b>Portais e plataformas</b></div>
+            <div class="kv"><span>Margem bruta</span><b>80%</b></div>
+            <div class="kv"><span>No mês 12</span><b>15 contratos</b></div>
+          </div>
+        </div>
+        <div class="curve">
+          <svg viewBox="0 0 600 70" aria-label="Curva J do caixa acumulado"><polygon points="42.0,30 42.0,50.7 86.0,52.5 130.0,54.1 174.0,55.3 218.0,55.4 262.0,54.6 306.0,52.7 350.0,50.1 394.0,46.1 438.0,39.8 482.0,31.1 526.0,19.6 570.0,5.2 570.0,30" fill="rgba(255,77,94,.09)"></polygon><line x1="34" y1="30" x2="586" y2="30" stroke="#2A3C58" stroke-width="1.2" stroke-dasharray="5 4"></line><text x="34" y="26" fill="#5F718F" font-size="8">caixa zero</text><polyline points="42.0,50.7 86.0,52.5 130.0,54.1 174.0,55.3 218.0,55.4 262.0,54.6 306.0,52.7 350.0,50.1 394.0,46.1 438.0,39.8 482.0,31.1 526.0,19.6 570.0,5.2" fill="none" stroke="#19D8EF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="218.0" cy="55.4" r="3.2" fill="#FF4D5E"></circle><text x="218.0" y="64.4" fill="#FF8A94" font-size="8.5" text-anchor="middle">fundo −R$ 186 mil · mês 4</text><circle cx="484" cy="30" r="3.2" fill="#2ED19A"></circle><text x="478" y="22" fill="#63E0B6" font-size="8.5" text-anchor="end">investimento de volta · mês 11</text></svg>
+        </div>
+        <div class="banner">Captação de R$ 200 mil · operação no azul no mês 5 · Ano 1 com R$ 996 mil de receita e R$ 247 mil de lucro</div>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  Duas receitas, uma tecnologia
+
+<span class="lbl">Coluna B2C — ASSINATURA:</span>
+  R$ 39,90/mês
+  Plano gratuito         3 análises/mês
+  Custo por assinante    R$ 12,00
+  Margem bruta           70%
+
+<span class="lbl">Coluna B2B — LICENÇA DE API:</span>
+  R$ 3.000/contrato
+  Cliente                Portais e plataformas
+  Margem bruta           80%
+  No mês 12              15 contratos
+
+<span class="lbl">Gráfico (curva J do caixa acumulado):</span>
+  fundo em −R$ 186 mil no mês 4
+  investimento recuperado no mês 11
+
+<span class="lbl">Faixa inferior:</span>
+  Captação de R$ 200 mil · operação no azul no mês 5
+  Ano 1 com R$ 996 mil de receita e R$ 247 mil de lucro</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Duas colunas iguais em cima, a curva J embaixo. A curva é o slide inteiro: ela responde "quanto precisa" e "quando vira" sem você gastar uma palavra.</p></div>
+        <div class="meta"><h4>Cuidado</h4><p>Todos estes números saem da planilha financeira do trabalho. Diga "na nossa projeção" antes deles, e deixe a planilha aberta no slide secreto 1 para abrir se pedirem.</p></div>
+      </div>
+    </article>
+
+    <!-- 10 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">10</span>
+        <h3 class="slide-name">Roadmap</h3>
+        <span class="slide-when">4:28 · 22 segundos</span>
+      </div>
+      <div class="mock-scroll"><div class="mock">
+        <p class="m-title">Para onde vai</p>
+        <div class="timeline">
+          <div class="milestone now"><em>Hoje</em><b>MVP funcional</b><span>Vídeo e áudio, aplicativo e servidor rodando</span></div>
+          <div class="milestone"><em>6 meses</em><b>Modelo próprio e imagem</b><span>Treinamento em base acadêmica aberta · 20 mil downloads</span></div>
+          <div class="milestone"><em>12 meses</em><b>API B2B</b><span>8 contratos e parceria com agências de checagem</span></div>
+          <div class="milestone"><em>18 meses</em><b>América Latina</b><span>Espanhol e primeiros clientes fora do Brasil</span></div>
+        </div>
+        <p class="m-source">Cada etapa com meta declarada</p>
+      </div></div>
+      <pre class="copy"><span class="lbl">Título:</span>  Para onde vai
+
+<span class="lbl">Quatro marcos:</span>
+  HOJE       MVP funcional
+             Vídeo e áudio, aplicativo e servidor rodando
+
+  6 MESES    Modelo próprio e detecção de imagem
+             Treinamento em base acadêmica aberta · 20 mil downloads
+
+  12 MESES   API B2B
+             8 contratos e parceria com agências de checagem
+
+  18 MESES   América Latina
+             Espanhol e primeiros clientes fora do Brasil
+
+<span class="lbl">Rodapé:</span>  Cada etapa com meta declarada</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Linha do tempo horizontal, o marco "Hoje" destacado em ciano. Meta numérica em cada etapa: roadmap sem número é lista de desejos.</p></div>
+        <div class="meta"><h4>Por que importa</h4><p>Slide obrigatório na avaliação. É também onde a detecção de imagem aparece — a resposta para o caso do slide 3.</p></div>
+      </div>
+    </article>
+
+    <!-- 11 -->
+    <article class="slide-entry">
+      <div class="slide-head">
+        <span class="slide-num">11</span>
+        <h3 class="slide-name">Fecho</h3>
+        <span class="slide-when">4:50 · fica no telão nas perguntas</span>
+      </div>
+      <div class="mock-scroll"><div class="mock m-close">
+        <div style="font-size:5cqw">🛡️</div>
+        <h3>Verifique antes de acreditar.</h3>
+        <div class="team">
+          <div><b>Beatriz Santos</b>Gestão e comercial</div>
+          <div><b>Heloisa Vital</b>Marketing e aquisição</div>
+          <div><b>Weverton Luis</b>Tecnologia e IA</div>
+        </div>
+      </div></div>
+      <pre class="copy"><span class="lbl">Frase única:</span>  Verifique antes de acreditar.
+
+<span class="lbl">Equipe:</span>
+  Beatriz Santos — Gestão e comercial
+  Heloisa Vital — Marketing e aquisição
+  Weverton Luis — Tecnologia e IA</pre>
+      <div class="meta-grid">
+        <div class="meta"><h4>Visual</h4><p>Só a frase, o escudo e os três nomes. Sem "obrigado", sem "dúvidas?" — a banca sabe que acabou.</p></div>
+        <div class="meta"><h4>Opcional que funciona</h4><p>Um QR Code pequeno no canto levando ao protótipo. Quem aponta a câmera durante as perguntas já está convencido.</p></div>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Os três secretos</h2>
+    <p class="section-lede">Ficam depois do slide 11, fora da contagem. Você só abre se perguntarem.</p>
+    <div class="box gold">
+      <h3>S1 · Memória de cálculo</h3>
+      <ul>
+        <li><strong>A planilha inteira:</strong> 12 meses de assinantes, contratos, receita, custo, despesas e caixa acumulado — é a mesma planilha entregue no trabalho.</li>
+        <li><strong>Preço e custo:</strong> R$ 39,90 de assinatura contra R$ 12,00 de custo por assinante ao mês (equivale a 60 análises). No B2B, R$ 3.000 contra R$ 600.</li>
+        <li><strong>Captação:</strong> R$ 151 mil de gastos pré-operacionais (apps, sistema web, site, jurídico, equipamentos) mais capital de giro — pedimos R$ 200 mil porque o caixa chega a −R$ 186 mil no mês 4.</li>
+        <li><strong>Trajetória:</strong> resultado operacional positivo no mês 5, investimento recuperado no mês 11, Ano 1 fechando com R$ 996 mil de receita e R$ 247 mil de lucro líquido.</li>
+        <li><strong>Custo de aquisição:</strong> R$ 83 mil de marketing no Ano 1 para 4.500 assinantes conquistados — cerca de R$ 18 por assinante.</li>
+        <li><strong>Impostos:</strong> 5% sobre a receita (Simples, serviços) e 25% de IR sobre o lucro, como na planilha.</li>
+      </ul>
+    </div>
+    <div class="box gold" style="margin-top:14px">
+      <h3>S2 · Arquitetura técnica</h3>
+      <ul>
+        <li>Diagrama do fluxo: aplicativo → API → fila de processamento → motor de detecção → banco → resposta.</li>
+        <li>Uma linha sobre cada camada e o porquê da fila: análise de mídia não pode travar a tela do usuário.</li>
+        <li>Use quando perguntarem se o sistema existe de verdade ou como ele aguenta escala.</li>
+      </ul>
+    </div>
+    <div class="box gold" style="margin-top:14px">
+      <h3>S3 · Metodologia da pesquisa</h3>
+      <ul>
+        <li>Perfil dos 70 respondentes, período de coleta e o meio de aplicação do formulário.</li>
+        <li>As perguntas, na íntegra, e as três hipóteses que elas testaram.</li>
+        <li>Use quando questionarem o tamanho da amostra.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Se o tempo apertar</h2>
+    <p class="section-lede">Corte nesta ordem, sem hesitar.</p>
+    <div class="box">
+      <ul>
+        <li><strong>Primeiro corte — slide 2.</strong> Fale a frase da evolução por cima do slide 3. Ganha 12 segundos.</li>
+        <li><strong>Segundo corte — dois números do slide 4.</strong> Mantenha 98,6% e 82,9%: dúvida e custo em horas. Ganha 10 segundos.</li>
+        <li><strong>Terceiro corte — a linha de 18 meses do roadmap.</strong> Ganha 5 segundos.</li>
+        <li><strong>Nunca corte:</strong> a demo, o slide do dinheiro e o fecho. São os três que decidem a nota.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Minders · Global Solutions 1º semestre 2026 · 4SIS<br>
+    Beatriz Maria dos Santos · Heloisa Vital de Melo · Weverton Luis Santana de Sá
+  </footer>
+</div>
